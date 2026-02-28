@@ -1,0 +1,213 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Full Periodic Table with Search</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:white;
+  text-align:center;
+}
+
+h1{
+  margin:20px;
+}
+
+.search-box{
+  margin:20px;
+}
+
+input{
+  padding:10px;
+  width:280px;
+  border:none;
+  border-radius:20px;
+  outline:none;
+  font-size:16px;
+}
+
+.table{
+  display:grid;
+  grid-template-columns:repeat(18,60px);
+  gap:5px;
+  justify-content:center;
+  padding:20px;
+}
+
+.element{
+  width:60px;
+  height:60px;
+  border-radius:8px;
+  padding:4px;
+  cursor:pointer;
+  transition:0.3s;
+  position:relative;
+}
+
+.element:hover{
+  transform:scale(1.2);
+  box-shadow:0 0 15px white;
+  z-index:10;
+}
+
+.highlight{
+  transform:scale(1.3);
+  box-shadow:0 0 25px yellow;
+}
+
+.number{
+  font-size:9px;
+  position:absolute;
+  top:3px;
+  left:5px;
+}
+
+.symbol{
+  font-size:18px;
+  font-weight:bold;
+  margin-top:15px;
+}
+
+.name{
+  font-size:8px;
+}
+
+/* Colors */
+.alkali{background:#ff5733;}
+.alkaline{background:#ff8d1a;}
+.transition{background:#3498db;}
+.post{background:#16a085;}
+.metalloid{background:#9b59b6;}
+.nonmetal{background:#2ecc71;}
+.halogen{background:#f1c40f;}
+.noble{background:#1abc9c;}
+.lanthanoid{background:#8e44ad;}
+.actinoid{background:#c0392b;}
+</style>
+</head>
+
+<body>
+
+<h1>⚛ Complete Periodic Table (118 Elements) ⚛</h1>
+
+<div class="search-box">
+  <input type="text" id="search" placeholder="Search by name or symbol...">
+</div>
+
+<div class="table" id="table"></div>
+
+<script>
+
+const elements = [
+["H","Hydrogen","nonmetal",1,1],["He","Helium","noble",1,18],
+["Li","Lithium","alkali",2,1],["Be","Beryllium","alkaline",2,2],
+["B","Boron","metalloid",2,13],["C","Carbon","nonmetal",2,14],
+["N","Nitrogen","nonmetal",2,15],["O","Oxygen","nonmetal",2,16],
+["F","Fluorine","halogen",2,17],["Ne","Neon","noble",2,18],
+["Na","Sodium","alkali",3,1],["Mg","Magnesium","alkaline",3,2],
+["Al","Aluminium","post",3,13],["Si","Silicon","metalloid",3,14],
+["P","Phosphorus","nonmetal",3,15],["S","Sulfur","nonmetal",3,16],
+["Cl","Chlorine","halogen",3,17],["Ar","Argon","noble",3,18],
+["K","Potassium","alkali",4,1],["Ca","Calcium","alkaline",4,2],
+["Sc","Scandium","transition",4,3],["Ti","Titanium","transition",4,4],
+["V","Vanadium","transition",4,5],["Cr","Chromium","transition",4,6],
+["Mn","Manganese","transition",4,7],["Fe","Iron","transition",4,8],
+["Co","Cobalt","transition",4,9],["Ni","Nickel","transition",4,10],
+["Cu","Copper","transition",4,11],["Zn","Zinc","transition",4,12],
+["Ga","Gallium","post",4,13],["Ge","Germanium","metalloid",4,14],
+["As","Arsenic","metalloid",4,15],["Se","Selenium","nonmetal",4,16],
+["Br","Bromine","halogen",4,17],["Kr","Krypton","noble",4,18],
+["Rb","Rubidium","alkali",5,1],["Sr","Strontium","alkaline",5,2],
+["Y","Yttrium","transition",5,3],["Zr","Zirconium","transition",5,4],
+["Nb","Niobium","transition",5,5],["Mo","Molybdenum","transition",5,6],
+["Tc","Technetium","transition",5,7],["Ru","Ruthenium","transition",5,8],
+["Rh","Rhodium","transition",5,9],["Pd","Palladium","transition",5,10],
+["Ag","Silver","transition",5,11],["Cd","Cadmium","transition",5,12],
+["In","Indium","post",5,13],["Sn","Tin","post",5,14],
+["Sb","Antimony","metalloid",5,15],["Te","Tellurium","metalloid",5,16],
+["I","Iodine","halogen",5,17],["Xe","Xenon","noble",5,18],
+["Cs","Cesium","alkali",6,1],["Ba","Barium","alkaline",6,2],
+["La","Lanthanum","lanthanoid",8,4],["Ce","Cerium","lanthanoid",8,5],
+["Pr","Praseodymium","lanthanoid",8,6],["Nd","Neodymium","lanthanoid",8,7],
+["Pm","Promethium","lanthanoid",8,8],["Sm","Samarium","lanthanoid",8,9],
+["Eu","Europium","lanthanoid",8,10],["Gd","Gadolinium","lanthanoid",8,11],
+["Tb","Terbium","lanthanoid",8,12],["Dy","Dysprosium","lanthanoid",8,13],
+["Ho","Holmium","lanthanoid",8,14],["Er","Erbium","lanthanoid",8,15],
+["Tm","Thulium","lanthanoid",8,16],["Yb","Ytterbium","lanthanoid",8,17],
+["Lu","Lutetium","lanthanoid",8,18],
+["Fr","Francium","alkali",7,1],["Ra","Radium","alkaline",7,2],
+["Ac","Actinium","actinoid",9,4],["Th","Thorium","actinoid",9,5],
+["Pa","Protactinium","actinoid",9,6],["U","Uranium","actinoid",9,7],
+["Np","Neptunium","actinoid",9,8],["Pu","Plutonium","actinoid",9,9],
+["Am","Americium","actinoid",9,10],["Cm","Curium","actinoid",9,11],
+["Bk","Berkelium","actinoid",9,12],["Cf","Californium","actinoid",9,13],
+["Es","Einsteinium","actinoid",9,14],["Fm","Fermium","actinoid",9,15],
+["Md","Mendelevium","actinoid",9,16],["No","Nobelium","actinoid",9,17],
+["Lr","Lawrencium","actinoid",9,18],
+["Rf","Rutherfordium","transition",7,4],["Db","Dubnium","transition",7,5],
+["Sg","Seaborgium","transition",7,6],["Bh","Bohrium","transition",7,7],
+["Hs","Hassium","transition",7,8],["Mt","Meitnerium","transition",7,9],
+["Ds","Darmstadtium","transition",7,10],["Rg","Roentgenium","transition",7,11],
+["Cn","Copernicium","transition",7,12],["Nh","Nihonium","post",7,13],
+["Fl","Flerovium","post",7,14],["Mc","Moscovium","post",7,15],
+["Lv","Livermorium","post",7,16],["Ts","Tennessine","halogen",7,17],
+["Og","Oganesson","noble",7,18]
+];
+
+const table = document.getElementById("table");
+
+elements.forEach((el,i)=>{
+  const div=document.createElement("div");
+  div.className="element "+el[2];
+  div.style.gridColumn=el[4];
+  div.style.gridRow=el[3];
+  div.dataset.name=el[1].toLowerCase();
+  div.dataset.symbol=el[0].toLowerCase();
+  div.innerHTML=`
+    <div class="number">${i+1}</div>
+    <div class="symbol">${el[0]}</div>
+    <div class="name">${el[1]}</div>
+  `;
+  table.appendChild(div);
+});
+
+document.getElementById("search").addEventListener("input",function(){
+  const value=this.value.toLowerCase();
+  document.querySelectorAll(".element").forEach(el=>{
+    el.classList.remove("highlight");
+    if(el.dataset.name.includes(value) || el.dataset.symbol.includes(value)){
+      if(value!==""){
+        el.classList.add("highlight");
+      }
+    }
+  });
+});
+document.getElementById("search").addEventListener("input", function() {
+  const value = this.value.toLowerCase();
+  const allElements = document.querySelectorAll(".element");
+
+  allElements.forEach(el => {
+    const name = el.dataset.name;
+    const symbol = el.dataset.symbol;
+
+    if (value === "") {
+      el.style.display = "block";   // show all if empty
+    } 
+    else if (name.includes(value) || symbol.includes(value)) {
+      el.style.display = "block";   // show matched
+    } 
+    else {
+      el.style.display = "none";    // hide unmatched
+    }
+  });
+});
+
+</script>
+
+</body>
+</html>
